@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PULSE | Patient Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      /* ───────── DARK MEDICAL CORE ───────── */
+      --ink: #061018;
+      --ink-soft: #0b1720;
+      --panel-dark: linear-gradient(160deg, #061018 0%, #0b1720 45%, #101c29 100%);
+      
+      /* ───────── CLEAN HOSPITAL BACKGROUND ───────── */
+      --bg: linear-gradient(135deg, #edf3f6 0%, #e4edf2 50%, #f4f8fa 100%);
+      
+      /* ───────── CARD SYSTEM ───────── */
+      --card-bg: linear-gradient(145deg, rgba(255,255,255,0.94), rgba(247,250,252,0.88));
+      --input-bg: rgba(255,255,255,0.92);
+      --border: rgba(8, 27, 38, 0.08);
+      --border-crisp: rgba(255,255,255,0.75);
+      
+      /* ───────── DARK BRIGHT GREEN THEME ───────── */
+      --accent: #0f9f67;
+      --accent-dark: #08714a;
+      --accent-bright: #19c37d;
+      --accent-glow: rgba(15, 159, 103, 0.14);
+      
+      /* ───────── TEXT ───────── */
+      --white: #ffffff;
+      --text-dark: #11212d;
+      --muted: #607080;
+      --error: #d9384b;
+      --error-bg: rgba(255,92,117,0.08);
+      --warn: #c98200;
+      --warn-bg: rgba(255, 185, 54, 0.1);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text-dark);
+      min-height: 100vh;
+    }
+
+    /* ── HEADER NAVIGATION ── */
+    nav {
+      height: 76px;
+      flex-shrink: 0;
+      background: #061018 !important;
+      background-image: 
+        linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px) !important;
+      background-size: 42px 42px !important;
+      padding: 0 4rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(20px);
+      box-shadow: 0 10px 30px rgba(6, 16, 24, 0.2);
+    }
+
+    .brand-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-logo {
+      font-family: 'DM Serif Display', serif;
+      color: var(--white) !important;
+      font-size: 2.1rem;
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+
+    .brand-logo span {
+      color: var(--accent-bright) !important;
+      text-shadow: 0 0 12px var(--accent-glow);
+    }
+
+    .brand-subtext {
+      color: #7f94a8 !important;
+      font-size: 0.62rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 2.5rem;
+    }
+
+    .nav-role {
+      color: var(--accent-bright) !important;
+      text-shadow: 0 0 10px rgba(25, 195, 125, 0.15);
+      font-weight: 700;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    .btn-logout {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: color 0.25s ease;
+    }
+
+    .btn-logout:hover {
+      color: #ff5c75;
+    }
+
+    /* ── LAYOUT CONTENT CONTAINER ── */
+    .container {
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 2.5rem 2rem;
+    }
+
+    .header-layout {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 2rem;
+      margin-bottom: 2.2rem;
+    }
+
+    .page-header {
+      flex: 1;
+    }
+
+    .section-label {
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--accent-bright);
+      letter-spacing: 2px;
+      margin-bottom: 0.4rem;
+      display: block;
+    }
+
+    .page-header h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 2.4rem;
+      margin-bottom: 0.3rem;
+      color: var(--accent-dark);
+      letter-spacing: -0.02em;
+    }
+
+    .page-header p {
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    /* ── COUNTER SCHEDULING TRAYS (TOP OFFERS) ── */
+    .top-offers-card {
+      background: var(--card-bg);
+      border-radius: 24px;
+      border: 1px solid rgba(201, 130, 0, 0.25);
+      box-shadow: 
+        0 20px 40px rgba(15, 40, 60, 0.05),
+        0 10px 40px rgba(0, 0, 0, 0.02);
+      width: 480px;
+      overflow: hidden;
+      backdrop-filter: blur(24px);
+    }
+
+    .top-offers-header {
+      background: rgba(255, 185, 54, 0.06);
+      padding: 1rem 1.4rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .top-offers-header h3 {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--warn);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+    }
+
+    .offers-scroll-area {
+      max-height: 220px;
+      overflow-y: auto;
+      padding: 1.2rem 1.4rem;
+    }
+
+    .offer-item {
+      padding-bottom: 1.1rem;
+      margin-bottom: 1.1rem;
+      border-bottom: 1px solid rgba(16, 35, 49, 0.05);
+    }
+
+    .offer-item:last-child {
+      padding-bottom: 0;
+      margin-bottom: 0;
+      border-bottom: none;
+    }
+
+    .offer-meta {
+      font-size: 0.92rem;
+      line-height: 1.5;
+      margin-bottom: 0.85rem;
+      color: var(--text-dark);
+    }
+
+    .offer-meta strong {
+      color: var(--ink);
+    }
+
+    .offer-meta em {
+      font-style: normal;
+      font-weight: 700;
+      color: var(--accent-dark);
+    }
+
+    .counter-actions {
+      display: flex;
+      gap: 0.4rem;
+    }
+
+    .btn-action-small {
+      height: 32px;
+      padding: 0 1rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+      border: none;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-accept-offer {
+      background: linear-gradient(135deg, var(--accent-bright), var(--accent-dark));
+      color: var(--white);
+      box-shadow: 0 4px 12px rgba(8, 113, 74, 0.15);
+    }
+
+    .btn-accept-offer:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-decline-offer {
+      background: rgba(255, 92, 117, 0.08);
+      color: var(--error);
+      border: 1px solid rgba(255, 92, 117, 0.15);
+    }
+
+    .btn-decline-offer:hover {
+      background: rgba(255, 92, 117, 0.16);
+    }
+
+    /* ── ALERTS AND ALIGNMENT ── */
+    .flash {
+      padding: 0.8rem;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .flash.success { color: var(--accent-dark); background: rgba(8, 113, 74, 0.06); border: 1px solid rgba(8, 113, 74, 0.15); }
+    .flash.error { color: var(--error); background: var(--error-bg); border: 1px solid rgba(255,92,117,0.15); }
+
+    /* ── OVERVIEW STATS ROW ── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .stat-card {
+      background: var(--card-bg);
+      padding: 1.8rem;
+      border-radius: 24px;
+      border: 1px solid var(--border-crisp);
+      backdrop-filter: blur(24px);
+      box-shadow: 
+        0 20px 40px rgba(15, 40, 60, 0.05),
+        0 10px 40px rgba(0, 0, 0, 0.03);
+    }
+
+    .stat-card .label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1.3px;
+      margin-bottom: 0.5rem;
+    }
+
+    .stat-card .value {
+      font-family: 'DM Serif Display', serif;
+      font-size: 2.6rem;
+      color: var(--text-dark);
+    }
+
+    /* ── DUAL COLUMN DASHBOARD GRID ── */
+    .grid-layout {
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    /* FIXED CONTENT POSITION LOCK */
+    .sticky-side {
+      position: sticky;
+      top: 96px;
+      z-index: 10;
+    }
+
+    /* ── UNIFIED APPLICATION CARD CONFIGURATIONS ── */
+    .main-card {
+      background: var(--card-bg);
+      border-radius: 24px;
+      border: 1px solid var(--border-crisp);
+      backdrop-filter: blur(24px);
+      box-shadow: 
+        0 20px 40px rgba(15, 40, 60, 0.05),
+        0 10px 40px rgba(0, 0, 0, 0.03);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 2.2rem 2rem 1.4rem 2rem;
+    }
+
+    .card-header h2 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.65rem;
+      color: var(--accent-dark);
+      letter-spacing: -0.02em;
+    }
+
+    .card-body {
+      padding: 0 2rem 2.2rem 2rem;
+    }
+
+    /* ── DECOMPRESSED VISUAL FIELD FORMS ── */
+    .form-group {
+      margin-bottom: 1.1rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--accent-dark);
+      text-transform: uppercase;
+      margin-bottom: 0.45rem;
+      letter-spacing: 1.3px;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      font-family: inherit;
+      padding: 0.8rem 1.1rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text-dark);
+      outline: none;
+      transition: all 0.25s ease;
+      font-size: 0.95rem;
+    }
+
+    .form-group textarea {
+      resize: vertical;
+    }
+
+    .form-group input::placeholder,
+    .form-group textarea::placeholder {
+      color: #92a4b6;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      transform: translateY(-1px);
+      border-color: var(--accent-bright);
+      background: var(--white);
+      box-shadow: 0 0 0 4px rgba(8, 113, 74, 0.08);
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 0.95rem;
+      background: linear-gradient(135deg, var(--accent-bright), var(--accent-dark));
+      color: var(--white);
+      border: none;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 20px rgba(8, 113, 74, 0.15);
+      transition: all 0.25s ease;
+      font-size: 0.95rem;
+      margin-top: 0.6rem;
+    }
+
+    .btn-submit:hover {
+      transform: translateY(-1px);
+    }
+
+    /* ── REGISTRY SCROLL WINDOW ── */
+    .table-wrap {
+      margin: 0 2rem 2.2rem 2rem;
+      /* FIXED HEIGHT TARGETING EXACTLY 5 ROWS */
+      height: 390px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.5);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.4);
+    }
+
+    /* ── PREMIUM INLINE HOVER SYSTEM SCROLLBARS ── */
+    .table-wrap::-webkit-scrollbar,
+    .offers-scroll-area::-webkit-scrollbar {
+      width: 10px;
+    }
+    .table-wrap::-webkit-scrollbar-track,
+    .offers-scroll-area::-webkit-scrollbar-track {
+      background: rgba(255,255,255,0.18);
+      border-radius: 999px;
+      margin: 10px 0;
+    }
+    .table-wrap::-webkit-scrollbar-thumb,
+    .offers-scroll-area::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, rgba(25,195,125,0.75), rgba(8,113,74,0.85));
+      border-radius: 999px;
+      border: 2px solid rgba(255,255,255,0.55);
+      backdrop-filter: blur(10px);
+    }
+    .table-wrap::-webkit-scrollbar-thumb:hover,
+    .offers-scroll-area::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(180deg, rgba(25,195,125,0.95), rgba(8,113,74,1));
+    }
+
+    /* ── CLINICAL HISTORY REGISTER TABLES ── */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    th:nth-child(1) { width: 36%; }
+    th:nth-child(2) { width: 34%; }
+    th:nth-child(3) { width: 16%; }
+    th:nth-child(4) { width: 14%; text-align: right; }
+
+    th {
+      position: sticky;
+      top: 0;
+      background: #f1f6f9;
+      z-index: 10;
+      padding: 1rem 1.1rem;
+      text-align: left;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 1.1rem 1.1rem;
+      border-bottom: 1px solid rgba(16, 35, 49, 0.04);
+      font-size: 0.92rem;
+      color: var(--text-dark);
+      vertical-align: middle;
+      word-wrap: break-word;
+    }
+
+    tr.main-row:hover td {
+      background: rgba(255, 255, 255, 0.6);
+    }
+
+    td strong {
+      color: var(--text-dark);
+    }
+
+    /* ── BADGES ── */
+    .badge {
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      display: inline-block;
+      border: 1px solid transparent;
+    }
+
+    .badge-pending {
+      background: rgba(201, 130, 0, 0.08);
+      color: var(--warn);
+      border-color: rgba(201, 130, 0, 0.15);
+    }
+
+    .badge-approved {
+      background: rgba(8, 113, 74, 0.08);
+      color: var(--accent-dark);
+      border: 1px solid rgba(8, 113, 74, 0.15);
+    }
+
+    .badge-rejected {
+      background: rgba(255, 92, 117, 0.08);
+      color: var(--error);
+      border-color: rgba(255, 92, 117, 0.15);
+    }
+
+    .badge-rescheduled {
+      background: rgba(201, 130, 0, 0.12);
+      color: var(--warn);
+      border-color: rgba(201, 130, 0, 0.22);
+    }
+
+    /* ── TOKEN DOWNLOAD BUTTON ── */
+    .btn-token {
+      height: 30px;
+      padding: 0 0.85rem;
+      font-size: 0.7rem;
+      font-weight: 700;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+      border: 1px solid rgba(8, 113, 74, 0.25);
+      background: rgba(8, 113, 74, 0.07);
+      color: var(--accent-dark);
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .btn-token:hover {
+      background: rgba(8, 113, 74, 0.15);
+      border-color: var(--accent-bright);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(8, 113, 74, 0.15);
+    }
+
+    /* ── TOKEN MODAL OVERLAY ── */
+    .token-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 16, 24, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .token-overlay.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    /* ── TOKEN CARD ── */
+    .token-card {
+      width: 420px;
+      background: linear-gradient(160deg, #061018 0%, #0b1c2a 55%, #0d2235 100%);
+      border-radius: 24px;
+      border: 1px solid rgba(62, 232, 197, 0.28);
+      box-shadow:
+        0 40px 80px rgba(6, 16, 24, 0.6),
+        0 0 60px rgba(25, 195, 125, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      overflow: hidden;
+      transform: scale(0.88) translateY(20px);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative;
+    }
+
+    .token-overlay.active .token-card {
+      transform: scale(1) translateY(0);
+    }
+
+    /* decorative grid bg */
+    .token-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.018) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.018) 1px, transparent 1px);
+      background-size: 32px 32px;
+      pointer-events: none;
+    }
+
+    /* top glow */
+    .token-card::after {
+      content: '';
+      position: absolute;
+      width: 300px;
+      height: 300px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(25, 195, 125, 0.22) 0%, transparent 70%);
+      top: -120px;
+      left: -60px;
+      pointer-events: none;
+      filter: blur(10px);
+    }
+
+    .token-head {
+      padding: 1.6rem 1.8rem 1.2rem;
+      border-bottom: 1px solid rgba(62, 232, 197, 0.15);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      position: relative;
+      z-index: 2;
+    }
+
+    .token-brand-name {
+      font-family: 'DM Serif Display', serif;
+      font-size: 2.2rem;
+      color: #fff;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+
+    .token-brand-name span {
+      color: #19c37d;
+      text-shadow: 0 0 14px rgba(25, 195, 125, 0.5);
+    }
+
+    .token-brand-full {
+      font-size: 0.56rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.6px;
+      color: #4d7a8a;
+      margin-top: 0.3rem;
+    }
+
+    .token-close-btn {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: rgba(255,255,255,0.6);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .token-close-btn:hover {
+      background: rgba(255,92,117,0.15);
+      color: #ff5c75;
+      border-color: rgba(255,92,117,0.3);
+    }
+
+    .token-label-strip {
+      padding: 0.6rem 1.8rem;
+      background: linear-gradient(90deg, rgba(25, 195, 125, 0.18), rgba(25, 195, 125, 0.06));
+      border-bottom: 1px solid rgba(62, 232, 197, 0.12);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    .token-label-strip span {
+      font-size: 0.6rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 2.2px;
+      color: #3ee8c5;
+    }
+
+    .token-id-badge {
+      background: rgba(62, 232, 197, 0.12);
+      border: 1px solid rgba(62, 232, 197, 0.3);
+      border-radius: 6px;
+      padding: 3px 10px;
+      font-size: 0.65rem;
+      font-weight: 800;
+      color: #3ee8c5;
+      letter-spacing: 1px;
+      font-family: monospace;
+    }
+
+    .token-body {
+      padding: 1.5rem 1.8rem 1.3rem;
+      position: relative;
+      z-index: 2;
+    }
+
+    .token-greeting {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.5rem;
+      color: #fff;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.3rem;
+    }
+
+    .token-subline {
+      font-size: 0.82rem;
+      color: rgba(255,255,255,0.5);
+      margin-bottom: 1.4rem;
+      line-height: 1.5;
+    }
+
+    .token-divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(62,232,197,0.3), transparent);
+      margin-bottom: 1.3rem;
+    }
+
+    .token-detail-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.85rem;
+      margin-bottom: 1rem;
+    }
+
+    .token-detail-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: rgba(25, 195, 125, 0.1);
+      border: 1px solid rgba(62, 232, 197, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+
+    .token-detail-label {
+      font-size: 0.6rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.4px;
+      color: #3ee8c5;
+      margin-bottom: 0.15rem;
+    }
+
+    .token-detail-value {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.3;
+    }
+
+    .token-detail-sub {
+      font-size: 0.75rem;
+      color: rgba(255,255,255,0.45);
+    }
+
+    .token-footer {
+      padding: 1rem 1.8rem 1.4rem;
+      border-top: 1px solid rgba(62, 232, 197, 0.1);
+      position: relative;
+      z-index: 2;
+    }
+
+    .token-note {
+      font-size: 0.75rem;
+      color: rgba(255,255,255,0.45);
+      line-height: 1.6;
+      margin-bottom: 0.8rem;
+      font-style: italic;
+    }
+
+    .token-regards {
+      font-size: 0.72rem;
+      color: #3ee8c5;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .token-actions {
+      padding: 0 1.8rem 1.6rem;
+      display: flex;
+      gap: 0.65rem;
+      position: relative;
+      z-index: 2;
+    }
+
+    .token-btn-download {
+      flex: 1;
+      padding: 0.8rem;
+      background: linear-gradient(135deg, #19c37d, #08714a);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(8, 113, 74, 0.3);
+      transition: all 0.25s ease;
+      letter-spacing: 0.02em;
+    }
+
+    .token-btn-download:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 24px rgba(8, 113, 74, 0.4);
+    }
+
+    .token-btn-close {
+      padding: 0.8rem 1.2rem;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: rgba(255,255,255,0.65);
+      border-radius: 12px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .token-btn-close:hover {
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+    }
+
+    /* ── PRINT STYLES ── */
+    @media print {
+      body > *:not(#token-print-area) { display: none !important; }
+      #token-print-area {
+        display: block !important;
+        position: fixed;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: white;
+      }
+    }
+
+    /* ── MEDIA QUERIES ── */
+    @media (max-width: 1100px) {
+      .header-layout {
+        flex-direction: column;
+        gap: 1.5rem;
+      }
+
+      .top-offers-card {
+        width: 100%;
+      }
+
+      .grid-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .sticky-side {
+        position: relative;
+        top: 0;
+      }
+
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      table {
+        table-layout: auto;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <nav>
+    <div class="brand-group">
+      <div class="brand-logo">PULSE<span>+</span></div>
+      <div class="brand-subtext">Precision Utility &amp; Lifecycle System Engine</div>
+    </div>
+    <div class="nav-right">
+      <span class="nav-role">Patient Access</span>
+      <a href="/logout" class="btn-logout">Sign Out</a>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <div class="header-layout">
+      <header class="page-header">
+        <span class="section-label">Personal Health Record</span>
+        <h1>Hello, <%= (patient && patient.name) ? patient.name.split(' ')[0] : 'Patient' %></h1>
+        <p>Welcome back to your personalized care management suite.</p>
+      </header>
+
+      <% const activeOffers = (typeof appointments !== 'undefined' && appointments) ? appointments.filter(a => a.status && a.status.toString().trim().toLowerCase() === 'rescheduled') : []; %>
+
+      <% if (activeOffers.length > 0) { %>
+        <div class="top-offers-card">
+          <div class="top-offers-header">
+            <span>⚠️</span>
+            <h3>Reschedule Offers From Practitioner</h3>
+          </div>
+          <div class="offers-scroll-area">
+            <% activeOffers.forEach(appt => { %>
+              <div class="offer-item">
+                <div class="offer-meta">
+                  With <strong><%= appt.doctor_name || 'Specialist' %></strong> (<%= appt.specialization || 'General Practice' %>):<br>
+                  Proposed slot: <strong>📅 <%= new Date(appt.alternative_date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) %></strong>
+                  <% if (appt.doctor_notes) { %>
+                    <p style="margin-top:0.3rem; color:var(--muted); font-size:0.85rem; font-style: italic;">
+                      "<%= appt.doctor_notes %>"
+                    </p>
+                  <% } %>
+                </div>
+                <div class="counter-actions">
+                  <form method="POST" action="/patient/appointment/respond/<%= appt.id %>">
+                    <input type="hidden" name="response_action" value="Accept">
+                    <button type="submit" class="btn-action-small btn-accept-offer">Accept Slot</button>
+                  </form>
+                  <form method="POST" action="/patient/appointment/respond/<%= appt.id %>">
+                    <input type="hidden" name="response_action" value="Decline">
+                    <button type="submit" class="btn-action-small btn-decline-offer">Dismiss</button>
+                  </form>
+                </div>
+              </div>
+            <% }) %>
+          </div>
+        </div>
+      <% } %>
+    </div>
+
+    <% if (typeof success !== 'undefined' && success) { %>
+      <div class="flash success">✅ <%= success %></div>
+    <% } %>
+    <% if (typeof error !== 'undefined' && error) { %>
+      <div class="flash error">⚠️ <%= error %></div>
+    <% } %>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="label">Appointments</div>
+        <div class="value">
+          <%= (typeof appointments !== 'undefined' && appointments) ? appointments.length : 0 %>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Confirmed</div>
+        <div class="value">
+          <%= (typeof appointments !== 'undefined' && appointments) ? appointments.filter(a => a.status && a.status.toString().trim().toLowerCase() === 'approved').length : 0 %>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Awaiting</div>
+        <div class="value">
+          <%= (typeof appointments !== 'undefined' && appointments) ? appointments.filter(a => a.status && a.status.toString().trim().toLowerCase() === 'pending').length : 0 %>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-layout">
+      <div class="sticky-side">
+        <section class="main-card">
+          <div class="card-header">
+            <h2>Request Consultation</h2>
+          </div>
+          <div class="card-body">
+            <form action="/patient/book" method="POST">
+              <div class="form-group">
+                <label>Choose Specialist</label>
+                <select name="doctor_id" required>
+                  <option value="" disabled selected>Search by name or department…</option>
+                  <% if (typeof doctors !== 'undefined' && doctors) { %>
+                    <% doctors.forEach(doc => { %>
+                      <option value="<%= doc.id %>">
+                        <%= doc.name %> — <%= doc.specialization %>
+                      </option>
+                    <% }) %>
+                  <% } %>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Appointment Date &amp; Time</label>
+                <input type="datetime-local" name="date" id="appt-date" required>
+              </div>
+              <div class="form-group">
+                <label>Clinical Reason / Symptoms</label>
+                <textarea name="problem" rows="4" placeholder="Briefly describe your symptoms or concern…" required></textarea>
+              </div>
+              <button type="submit" class="btn-submit">Confirm Request</button>
+            </form>
+          </div>
+        </section>
+      </div>
+
+      <section class="main-card">
+        <div class="card-header">
+          <h2>Appointment History</h2>
+        </div>
+        <div class="table-wrap">
+          <% if (typeof appointments === 'undefined' || !appointments || appointments.length === 0) { %>
+            <div style="padding:5rem; text-align:center; color:var(--muted); font-size:0.92rem;">No clinical visits found in your history.</div>
+          <% } else { %>
+            <table>
+              <thead>
+                <tr>
+                  <th>Medical Provider</th>
+                  <th>Scheduled On</th>
+                  <th>Status</th>
+                  <th style="text-align:right;">Token</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% appointments.forEach(appt => { %>
+                  <tr class="main-row">
+                    <td>
+                      <strong><%= appt.doctor_name || 'Specialist' %></strong><br>
+                      <span style="font-size:0.8rem; color:var(--muted);">
+                        <%= appt.specialization || 'General Practice' %>
+                      </span>
+                    </td>
+
+                    <td>
+                      <% const isRejectedOffer = appt.status && appt.status.toString().trim().toLowerCase() === 'rescheduled' && appt.alternative_date; %>
+                      <% if (isRejectedOffer) { %>
+                        <span style="text-decoration: line-through; color: var(--muted); font-size: 0.85rem;">
+                          <%= new Date(appt.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) %>
+                        </span>
+                        <br>
+                        <strong style="color: var(--warn); font-size: 0.85rem;">
+                          📅 Proposed: <%= new Date(appt.alternative_date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) %>
+                        </strong>
+                      <% } else { %>
+                        <%= appt.date ? new Date(appt.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'N/A' %>
+                      <% } %>
+                    </td>
+
+                    <td>
+                      <% const currentStatus = appt.status ? appt.status.toString().trim() : 'Pending'; %>
+                      <span class="badge badge-<%= currentStatus.toLowerCase() %>">
+                        <%= currentStatus %>
+                      </span>
+                    </td>
+                    <td style="text-align:right;">
+                      <% if (currentStatus.toLowerCase() === 'approved') { %>
+                        <button
+                          class="btn-token"
+                          onclick="showToken(
+                            '<%= (patient && patient.name ? patient.name.split(' ')[0] : 'Patient').replace(/'/g, "\\'") %>',
+                            '<%= (appt.doctor_name || 'Specialist').replace(/'/g, "\\'") %>',
+                            '<%= (appt.specialization || 'General Practice').replace(/'/g, "\\'") %>',
+                            '<%= appt.date ? new Date(appt.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'N/A' %>',
+                            '<%= appt.id %>'
+                          )"
+                        >
+                          ⬇ Token
+                        </button>
+                      <% } else { %>
+                        <span style="font-size:0.72rem; color:var(--muted);">—</span>
+                      <% } %>
+                    </td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          <% } %>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ══════════════════════════════════
+       APPOINTMENT TOKEN MODAL
+  ══════════════════════════════════ -->
+  <div class="token-overlay" id="tokenOverlay" onclick="closeTokenOnBackdrop(event)">
+    <div class="token-card" id="tokenCard">
+
+      <!-- Header -->
+      <div class="token-head">
+        <div>
+          <div class="token-brand-name">PULSE<span>+</span></div>
+          <div class="token-brand-full">Precision Utility &amp; Lifecycle System Engine</div>
+        </div>
+        <button class="token-close-btn" onclick="closeToken()">✕</button>
+      </div>
+
+      <!-- Strip -->
+      <div class="token-label-strip">
+        <span>✦ Appointment Confirmation</span>
+        <div class="token-id-badge" id="tokenIdBadge">APT-0000</div>
+      </div>
+
+      <!-- Body -->
+      <div class="token-body">
+        <div class="token-greeting" id="tokenGreeting">Hello, Patient!</div>
+        <div class="token-subline">
+          Your appointment has been <strong style="color:#19c37d;">confirmed</strong>.<br>
+          Please find your appointment details below.
+        </div>
+
+        <div class="token-divider"></div>
+
+        <div class="token-detail-row">
+          <div class="token-detail-icon">🩺</div>
+          <div>
+            <div class="token-detail-label">Medical Practitioner</div>
+            <div class="token-detail-value" id="tokenDoctor">—</div>
+            <div class="token-detail-sub" id="tokenSpec">—</div>
+          </div>
+        </div>
+
+        <div class="token-detail-row">
+          <div class="token-detail-icon">📅</div>
+          <div>
+            <div class="token-detail-label">Confirmed Time Slot</div>
+            <div class="token-detail-value" id="tokenDate">—</div>
+            <div class="token-detail-sub">Please arrive 15 minutes early</div>
+          </div>
+        </div>
+
+        <div class="token-detail-row">
+          <div class="token-detail-icon">🏥</div>
+          <div>
+            <div class="token-detail-label">Facility</div>
+            <div class="token-detail-value">PULSE+ Medical Centre</div>
+            <div class="token-detail-sub">Present this token at reception</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="token-footer">
+        <div class="token-note">
+          This token serves as your official appointment confirmation. Carry a printed or digital copy when visiting. For queries, contact our front desk.
+        </div>
+        <div class="token-regards">Warm Regards, PULSE+ Healthcare Team ✦</div>
+      </div>
+
+      <!-- Actions -->
+      <div class="token-actions">
+        <button class="token-btn-download" onclick="downloadToken()">⬇ Download Token</button>
+        <button class="token-btn-close" onclick="closeToken()">Close</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Hidden print target -->
+  <div id="token-print-area" style="display:none;"></div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const now = new Date();
+      const year = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      const hh = String(now.getHours()).padStart(2, '0');
+      const min = String(now.getMinutes()).padStart(2, '0');
+      
+      const currentLocalDateTime = `${year}-${mm}-${dd}T${hh}:${min}`;
+      const datePicker = document.getElementById('appt-date');
+      if (datePicker) datePicker.min = currentLocalDateTime;
+    });
+
+    /* ── TOKEN MODAL ── */
+    function showToken(patientName, doctor, specialization, date, apptId) {
+      document.getElementById('tokenGreeting').textContent = `Hello, ${patientName}!`;
+      document.getElementById('tokenDoctor').textContent = doctor;
+      document.getElementById('tokenSpec').textContent = specialization;
+      document.getElementById('tokenDate').textContent = date;
+      document.getElementById('tokenIdBadge').textContent = `APT-${String(apptId).padStart(4, '0')}`;
+      document.getElementById('tokenOverlay').classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeToken() {
+      document.getElementById('tokenOverlay').classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    function closeTokenOnBackdrop(e) {
+      if (e.target === document.getElementById('tokenOverlay')) closeToken();
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeToken();
+    });
+
+    function downloadToken() {
+      const card = document.getElementById('tokenCard');
+      const win = window.open('', '_blank', 'width=520,height=700');
+      win.document.write(`<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>PULSE+ Appointment Token</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #061018;
+    display: flex; align-items: center; justify-content: center;
+    min-height: 100vh; font-family: 'DM Sans', sans-serif;
+    padding: 2rem;
+  }
+  .token-card {
+    width: 420px;
+    background: linear-gradient(160deg, #061018 0%, #0b1c2a 55%, #0d2235 100%);
+    border-radius: 24px;
+    border: 1px solid rgba(62,232,197,0.28);
+    box-shadow: 0 0 60px rgba(25,195,125,0.12);
+    overflow: hidden;
+    position: relative;
+  }
+  .token-card::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.018) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.018) 1px, transparent 1px);
+    background-size: 32px 32px;
+    pointer-events: none;
+  }
+  .token-head {
+    padding: 1.6rem 1.8rem 1.2rem;
+    border-bottom: 1px solid rgba(62,232,197,0.15);
+    position: relative; z-index: 2;
+  }
+  .token-brand-name {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2.2rem; color: #fff; letter-spacing: -0.03em; line-height: 1;
+  }
+  .token-brand-name span { color: #19c37d; }
+  .token-brand-full {
+    font-size: 0.56rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 1.6px; color: #4d7a8a; margin-top: 0.3rem;
+  }
+  .token-label-strip {
+    padding: 0.6rem 1.8rem;
+    background: linear-gradient(90deg, rgba(25,195,125,0.18), rgba(25,195,125,0.06));
+    border-bottom: 1px solid rgba(62,232,197,0.12);
+    display: flex; justify-content: space-between; align-items: center;
+    position: relative; z-index: 2;
+  }
+  .token-label-strip span {
+    font-size: 0.6rem; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 2.2px; color: #3ee8c5;
+  }
+  .token-id-badge {
+    background: rgba(62,232,197,0.12); border: 1px solid rgba(62,232,197,0.3);
+    border-radius: 6px; padding: 3px 10px;
+    font-size: 0.65rem; font-weight: 800; color: #3ee8c5;
+    letter-spacing: 1px; font-family: monospace;
+  }
+  .token-body { padding: 1.5rem 1.8rem 1.3rem; position: relative; z-index: 2; }
+  .token-greeting {
+    font-family: 'DM Serif Display', serif; font-size: 1.5rem;
+    color: #fff; letter-spacing: -0.02em; margin-bottom: 0.3rem;
+  }
+  .token-subline { font-size: 0.82rem; color: rgba(255,255,255,0.5); margin-bottom: 1.4rem; line-height: 1.5; }
+  .token-subline strong { color: #19c37d; }
+  .token-divider { height: 1px; background: linear-gradient(90deg, transparent, rgba(62,232,197,0.3), transparent); margin-bottom: 1.3rem; }
+  .token-detail-row { display: flex; align-items: flex-start; gap: 0.85rem; margin-bottom: 1rem; }
+  .token-detail-icon {
+    width: 34px; height: 34px; border-radius: 10px;
+    background: rgba(25,195,125,0.1); border: 1px solid rgba(62,232,197,0.2);
+    display: flex; align-items: center; justify-content: center; font-size: 0.9rem; flex-shrink: 0;
+  }
+  .token-detail-label { font-size: 0.6rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1.4px; color: #3ee8c5; margin-bottom: 0.15rem; }
+  .token-detail-value { font-size: 0.95rem; font-weight: 700; color: #fff; line-height: 1.3; }
+  .token-detail-sub { font-size: 0.75rem; color: rgba(255,255,255,0.45); }
+  .token-footer {
+    padding: 1rem 1.8rem 1.4rem;
+    border-top: 1px solid rgba(62,232,197,0.1);
+    position: relative; z-index: 2;
+  }
+  .token-note { font-size: 0.75rem; color: rgba(255,255,255,0.45); line-height: 1.6; margin-bottom: 0.8rem; font-style: italic; }
+  .token-regards { font-size: 0.72rem; color: #3ee8c5; font-weight: 700; letter-spacing: 0.5px; }
+  @media print {
+    body { background: white; }
+    .token-card { box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+<div class="token-card">
+  <div class="token-head">
+    <div>
+      <div class="token-brand-name">PULSE<span>+</span></div>
+      <div class="token-brand-full">Precision Utility &amp; Lifecycle System Engine</div>
+    </div>
+  </div>
+  <div class="token-label-strip">
+    <span>✦ Appointment Confirmation</span>
+    <div class="token-id-badge">${document.getElementById('tokenIdBadge').textContent}</div>
+  </div>
+  <div class="token-body">
+    <div class="token-greeting">${document.getElementById('tokenGreeting').textContent}</div>
+    <div class="token-subline">Your appointment has been <strong>confirmed</strong>.<br>Please find your appointment details below.</div>
+    <div class="token-divider"></div>
+    <div class="token-detail-row">
+      <div class="token-detail-icon">🩺</div>
+      <div>
+        <div class="token-detail-label">Medical Practitioner</div>
+        <div class="token-detail-value">${document.getElementById('tokenDoctor').textContent}</div>
+        <div class="token-detail-sub">${document.getElementById('tokenSpec').textContent}</div>
+      </div>
+    </div>
+    <div class="token-detail-row">
+      <div class="token-detail-icon">📅</div>
+      <div>
+        <div class="token-detail-label">Confirmed Time Slot</div>
+        <div class="token-detail-value">${document.getElementById('tokenDate').textContent}</div>
+        <div class="token-detail-sub">Please arrive 15 minutes early</div>
+      </div>
+    </div>
+    <div class="token-detail-row">
+      <div class="token-detail-icon">🏥</div>
+      <div>
+        <div class="token-detail-label">Facility</div>
+        <div class="token-detail-value">PULSE+ Medical Centre</div>
+        <div class="token-detail-sub">Present this token at reception</div>
+      </div>
+    </div>
+  </div>
+  <div class="token-footer">
+    <div class="token-note">This token serves as your official appointment confirmation. Carry a printed or digital copy when visiting. For queries, contact our front desk.</div>
+    <div class="token-regards">Warm Regards, PULSE+ Healthcare Team ✦</div>
+  </div>
+</div>
+<script>
+  window.onload = () => { window.print(); };
+<\/script>
+</body></html>`);
+      win.document.close();
+    }
+  </script>
+  <%- include('partials/chat-widget', { sylvieInsights }) %>
+</body>
+
+</html>

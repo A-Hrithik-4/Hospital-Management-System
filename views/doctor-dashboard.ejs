@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PULSE | Doctor Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      /* ───────── DARK MEDICAL CORE ───────── */
+      --ink: #061018;
+      --ink-soft: #0b1720;
+      --panel-dark: linear-gradient(160deg, #061018 0%, #0b1720 45%, #101c29 100%);
+      
+      /* ───────── CLEAN HOSPITAL BACKGROUND ───────── */
+      --bg: linear-gradient(135deg, #edf3f6 0%, #e4edf2 50%, #f4f8fa 100%);
+      
+      /* ───────── CARD SYSTEM ───────── */
+      --card-bg: linear-gradient(145deg, rgba(255,255,255,0.94), rgba(247,250,252,0.88));
+      --input-bg: rgba(255,255,255,0.92);
+      --border: rgba(8, 27, 38, 0.08);
+      --border-crisp: rgba(255,255,255,0.75);
+      
+      /* ───────── DARK BRIGHT GREEN THEME ───────── */
+      --accent: #0f9f67;
+      --accent-dark: #08714a;
+      --accent-bright: #19c37d;
+      --accent-glow: rgba(15, 159, 103, 0.14);
+      
+      /* ───────── TEXT ───────── */
+      --white: #ffffff;
+      --text-dark: #11212d;
+      --muted: #607080;
+      --error: #d9384b;
+      --error-bg: rgba(255,92,117,0.08);
+      --warn: #c98200;
+      --warn-bg: rgba(255, 185, 54, 0.1);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text-dark);
+      min-height: 100vh;
+    }
+
+    /* ── HEADER NAVIGATION ── */
+    nav {
+      height: 76px;
+      flex-shrink: 0;
+      background: #061018 !important;
+      background-image: 
+        linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px) !important;
+      background-size: 42px 42px !important;
+      padding: 0 4rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(20px);
+      box-shadow: 0 10px 30px rgba(6, 16, 24, 0.2);
+    }
+
+    .brand-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-logo {
+      font-family: 'DM Serif Display', serif;
+      color: var(--white) !important;
+      font-size: 2.1rem;
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+
+    .brand-logo span {
+      color: var(--accent-bright) !important;
+      text-shadow: 0 0 12px var(--accent-glow);
+    }
+
+    .brand-subtext {
+      color: #7f94a8 !important;
+      font-size: 0.62rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 2.5rem;
+    }
+
+    .nav-role {
+      color: var(--accent-bright) !important;
+      text-shadow: 0 0 10px rgba(25, 195, 125, 0.15);
+      font-weight: 700;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    .btn-logout {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: color 0.25s ease;
+    }
+
+    .btn-logout:hover {
+      color: #ff5c75;
+    }
+
+    /* ── LAYOUT ── */
+    .container {
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 2.5rem 2rem;
+    }
+
+    .page-header {
+      margin-bottom: 2.2rem;
+    }
+
+    .section-label {
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--accent-bright);
+      letter-spacing: 2px;
+      margin-bottom: 0.4rem;
+      display: block;
+    }
+
+    .page-header h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 2.4rem;
+      margin-bottom: 0.3rem;
+      color: var(--accent-dark);
+      letter-spacing: -0.02em;
+    }
+
+    .page-header p {
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    .page-header strong {
+      color: var(--text-dark);
+    }
+
+    /* ── PREMIUM SCROLLBAR SYSTEM ── */
+    .table-wrap::-webkit-scrollbar {
+      width: 10px;
+    }
+    .table-wrap::-webkit-scrollbar-track {
+      background: rgba(255,255,255,0.18);
+      border-radius: 999px;
+      margin: 10px 0;
+    }
+    .table-wrap::-webkit-scrollbar-thumb {
+      background: linear-gradient(
+        180deg,
+        rgba(25,195,125,0.75),
+        rgba(8,113,74,0.85)
+      );
+      border-radius: 999px;
+      border: 2px solid rgba(255,255,255,0.55);
+      backdrop-filter: blur(10px);
+    }
+    .table-wrap::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(
+        180deg,
+        rgba(25,195,125,0.95),
+        rgba(8,113,74,1)
+      );
+    }
+
+    /* ── FLASH FLOATS ── */
+    .flash {
+      padding: 0.8rem;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .flash.success { color: var(--accent-dark); background: rgba(8, 113, 74, 0.06); border: 1px solid rgba(8, 113, 74, 0.15); }
+    .flash.error { color: var(--error); background: var(--error-bg); border: 1px solid rgba(255,92,117,0.15); }
+
+    /* ── STATS ROW ── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.5rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .stat-card {
+      background: var(--card-bg);
+      padding: 1.8rem;
+      border-radius: 24px;
+      border: 1px solid var(--border-crisp);
+      backdrop-filter: blur(24px);
+      box-shadow: 
+        0 20px 40px rgba(15, 40, 60, 0.05),
+        0 10px 40px rgba(0, 0, 0, 0.03);
+    }
+
+    .stat-card .label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1.3px;
+      margin-bottom: 0.5rem;
+    }
+
+    .stat-card .value {
+      font-family: 'DM Serif Display', serif;
+      font-size: 2.6rem;
+      color: var(--text-dark);
+    }
+
+    .stat-card.urgent .value {
+      color: var(--warn);
+    }
+
+    /* ── UNIFIED SYSTEM CARDS ── */
+    .main-card {
+      background: var(--card-bg);
+      border-radius: 24px;
+      border: 1px solid var(--border-crisp);
+      backdrop-filter: blur(24px);
+      box-shadow: 
+        0 20px 40px rgba(15, 40, 60, 0.05),
+        0 10px 40px rgba(0, 0, 0, 0.03);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 1.8rem 1.6rem 1rem 1.6rem;
+    }
+
+    .card-header h2 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.65rem;
+      color: var(--accent-dark);
+      letter-spacing: -0.02em;
+    }
+
+    .table-wrap {
+      margin: 0 1.6rem 1.8rem 1.6rem;
+      max-height: 550px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.5);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.4);
+    }
+
+    /* ── DIRECTORY DATA TABLE SYSTEM ── */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    th:nth-child(1) { width: 25%; }
+    th:nth-child(2) { width: 25%; }
+    th:nth-child(3) { width: 26%; }
+    th:nth-child(4) { width: 12%; }
+    th:nth-child(5) { width: 12%; }
+
+    th {
+      position: sticky;
+      top: 0;
+      background: #f1f6f9;
+      z-index: 10;
+      padding: 1rem 1.1rem;
+      text-align: left;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 1.1rem 1.1rem;
+      border-bottom: 1px solid rgba(16, 35, 49, 0.04);
+      font-size: 0.92rem;
+      color: var(--text-dark);
+      vertical-align: middle;
+      word-wrap: break-word;
+    }
+
+    tr.main-row:hover td {
+      background: rgba(255, 255, 255, 0.6);
+    }
+
+    .patient-info strong {
+      display: block;
+      color: var(--text-dark);
+      font-size: 0.95rem;
+    }
+
+    .patient-info span {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .problem-box {
+      line-height: 1.5;
+      color: var(--text-dark);
+      font-size: 0.9rem;
+    }
+
+    /* ── BADGES ── */
+    .badge {
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      display: inline-block;
+      border: 1px solid transparent;
+    }
+
+    .badge-pending {
+      background: rgba(201, 130, 0, 0.08);
+      color: var(--warn);
+      border-color: rgba(201, 130, 0, 0.15);
+    }
+
+    .badge-approved {
+      background: rgba(8, 113, 74, 0.08);
+      color: var(--accent-dark);
+      border: 1px solid rgba(8, 113, 74, 0.15);
+    }
+
+    .badge-rejected {
+      background: rgba(255, 92, 117, 0.08);
+      color: var(--error);
+      border-color: rgba(255, 92, 117, 0.15);
+    }
+
+    .badge-rescheduled {
+      background: rgba(201, 130, 0, 0.12);
+      color: var(--warn);
+      border-color: rgba(201, 130, 0, 0.22);
+    }
+
+    /* ── ACTION INTERFACE BUTTONS ── */
+    .action-group {
+      display: flex;
+      gap: 0.4rem;
+      justify-content: flex-end;
+      align-items: center;
+    }
+
+    .btn-ui {
+      width: 74px;
+      height: 32px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.75rem;
+      font-weight: 700;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-family: inherit;
+    }
+
+    .btn-approve {
+      background: linear-gradient(135deg, var(--accent-bright), var(--accent-dark));
+      color: var(--white);
+      box-shadow: 0 4px 12px rgba(8, 113, 74, 0.15);
+    }
+
+    .btn-approve:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-reject {
+      background: rgba(16, 35, 49, 0.05);
+      color: var(--text-dark);
+    }
+
+    .btn-reject:hover {
+      background: rgba(16, 35, 49, 0.1);
+    }
+
+    /* ── COUNTER-OFFER SLIDE PANEL (DECOMPRESSED VIA WINDOW LABELS) ── */
+    .resched-row td {
+      padding: 0 1.6rem 1.5rem 1.6rem !important;
+      border-bottom: 1px solid var(--border);
+      background: rgba(241, 246, 249, 0.4);
+    }
+
+    .resched-panel {
+      background: rgba(255, 255, 255, 0.85);
+      padding: 1.8rem;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      box-shadow: 0 12px 30px rgba(15, 40, 60, 0.06);
+      display: none;
+      animation: slideDown 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .resched-panel h4 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.25rem;
+      color: var(--accent-dark);
+      margin-bottom: 1.2rem;
+      letter-spacing: -0.01em;
+    }
+
+    .resched-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.2rem;
+    }
+
+    @media (min-width: 768px) {
+      .resched-grid {
+        grid-template-columns: 320px 1fr;
+      }
+    }
+
+    .panel-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .panel-field label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--accent-dark);
+      text-transform: uppercase;
+      letter-spacing: 1.3px;
+    }
+
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-wrapper input {
+      width: 100%;
+      padding: 0.8rem 1.1rem 0.8rem 2.5rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      font-family: inherit;
+      color: var(--text-dark);
+      font-size: 0.95rem;
+      transition: all 0.25s ease;
+      outline: none;
+    }
+
+    .input-wrapper input::placeholder {
+      color: #92a4b6;
+    }
+
+    .input-wrapper .input-icon {
+      position: absolute;
+      left: 1rem;
+      color: var(--muted);
+      font-size: 0.95rem;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .input-wrapper input:focus {
+      transform: translateY(-1px);
+      border-color: var(--accent-bright);
+      background: var(--white);
+      box-shadow: 0 0 0 4px rgba(8, 113, 74, 0.08);
+    }
+
+    .panel-actions {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.5rem;
+      padding-top: 1.2rem;
+      border-top: 1px solid var(--border);
+      margin-top: 0.3rem;
+    }
+
+    .btn-cancel-tray {
+      background: rgba(16, 35, 49, 0.05);
+      color: var(--muted);
+    }
+    
+    .btn-cancel-tray:hover {
+      background: rgba(16, 35, 49, 0.1);
+      color: var(--text-dark);
+    }
+
+    .btn-confirm-reject {
+      width: auto;
+      padding-left: 1.2rem;
+      padding-right: 1.2rem;
+      background: rgba(255, 92, 117, 0.08);
+      color: var(--error);
+      border: 1px solid rgba(255, 92, 117, 0.15);
+    }
+
+    .btn-confirm-reject:hover {
+      background: rgba(255, 92, 117, 0.16);
+    }
+
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ───────── RESPONSIVE ───────── */
+    @media (max-width: 1100px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      table {
+        table-layout: auto;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <nav>
+    <div class="brand-group">
+      <div class="brand-logo">PULSE<span>+</span></div>
+      <div class="brand-subtext">Precision Utility &amp; Lifecycle System Engine</div>
+    </div>
+    <div class="nav-right">
+      <span class="nav-role">Medical Practitioner</span>
+      <a href="/logout" class="btn-logout">Sign Out</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <header class="page-header">
+      <span class="section-label">Medical Portal</span>
+      <h1>Welcome, <%= doctor.name %></h1>
+      <p>Department: <strong><%= doctor.specialization %></strong></p>
+    </header>
+
+    <% if (locals.success) { %>
+      <div class="flash success">✅ <%= success %></div>
+    <% } %>
+    <% if (locals.error) { %>
+      <div class="flash error">⚠️ <%= error %></div>
+    <% } %>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="label">Total Appointments</div>
+        <div class="value"><%= stats.total %></div>
+      </div>
+      <div class="stat-card urgent">
+        <div class="label">Awaiting Review</div>
+        <div class="value"><%= stats.pending %></div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Confirmed</div>
+        <div class="value"><%= stats.approved %></div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Declined</div>
+        <div class="value"><%= stats.rejected %></div>
+      </div>
+    </div>
+
+    <div class="main-card">
+      <div class="card-header">
+        <h2>Active Appointment Queue</h2>
+      </div>
+      <div class="table-wrap">
+        <% if (appointments.length === 0) { %>
+          <div style="padding:5rem; text-align:center; color:var(--muted); font-size:0.95rem;">No scheduled records found in your directory.</div>
+        <% } else { %>
+          <table>
+            <thead>
+              <tr>
+                <th>Patient Reference</th>
+                <th>Date</th>
+                <th>Clinical Notes</th>
+                <th>Status</th>
+                <th style="text-align:right;">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% appointments.forEach(appt => { %>
+                <tr class="main-row">
+                  <td class="patient-info">
+                    <strong><%= appt.patient_name %></strong>
+                    <span>Age: <%= appt.patient_age %></span>
+                  </td>
+                  <td>
+                    <% const hasAltDate = appt.status && appt.status.toString().trim().toLowerCase() === 'rescheduled' && appt.alternative_date; %>
+                    <% if (hasAltDate) { %>
+                      <span style="text-decoration: line-through; color: var(--muted); font-size: 0.85rem;">
+                        <%= new Date(appt.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) %>
+                      </span>
+                      <br>
+                      <strong style="color: var(--warn); font-size: 0.85rem;">
+                        ✉️ Counter-Slot:
+                        <%= new Date(appt.alternative_date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) %>
+                      </strong>
+                    <% } else { %>
+                      <%= appt.date ? new Date(appt.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'N/A' %>
+                    <% } %>
+                  </td>
+                  <td>
+                    <div class="problem-box">
+                      <%= appt.problem %>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="badge badge-<%= appt.status ? appt.status.toString().trim().toLowerCase() : 'pending' %>">
+                      <%= appt.status %>
+                    </span>
+                  </td>
+                  <td>
+                    <% if (appt.status === 'Pending' || appt.status === 'pending') { %>
+                      <div class="action-group">
+                        <form method="POST" action="/doctor/update/<%= appt.id %>">
+                          <input type="hidden" name="action" value="Approved">
+                          <button type="submit" class="btn-ui btn-approve">Approve</button>
+                        </form>
+                        <button type="button" class="btn-ui btn-reject" onclick="toggleRescheduleTray('<%= appt.id %>')">Decline…</button>
+                      </div>
+                    <% } else if (appt.status === 'Rescheduled' || appt.status === 'rescheduled') { %>
+                      <div style="text-align:right; color:var(--warn); font-size:0.8rem; font-weight:700; letter-spacing:0.5px; text-transform:uppercase;">
+                        ⏳ Awaiting Resp.
+                      </div>
+                    <% } else { %>
+                      <div style="text-align:right; color:var(--muted); font-size:0.8rem; font-weight:700; letter-spacing:0.5px; text-transform:uppercase;">
+                        Finalized
+                      </div>
+                    <% } %>
+                  </td>
+                </tr>
+
+                <% if (appt.status && appt.status.toString().trim().toLowerCase() === 'pending') { %>
+                  <tr id="resched-row-<%= appt.id %>" class="resched-row" style="display:none;">
+                    <td colspan="5">
+                      <div class="resched-panel" id="panel-<%= appt.id %>">
+                        <form method="POST" action="/doctor/update/<%= appt.id %>">
+                          <input type="hidden" name="action" value="Rejected">
+                          <h4>⚠️ Propose Counter-Schedule Adjustments</h4>
+                          <div class="resched-grid">
+                            <div class="panel-field">
+                              <label>Alternative Date &amp; Time</label>
+                              <div class="input-wrapper">
+                                <span class="input-icon">📅</span>
+                                <input type="datetime-local" name="alt_date" class="future-date-picker" required>
+                              </div>
+                            </div>
+                            <div class="panel-field">
+                              <label>Practitioner Counter Notes</label>
+                              <div class="input-wrapper">
+                                <span class="input-icon">💬</span>
+                                <input type="text" name="doctor_notes" placeholder="Provide scheduling context or clinical reason…" required>
+                              </div>
+                            </div>
+                            <div class="panel-actions">
+                              <button type="button" class="btn-ui btn-cancel-tray" onclick="toggleRescheduleTray('<%= appt.id %>')">Cancel</button>
+                              <button type="submit" class="btn-ui btn-confirm-reject">Confirm &amp; Send</button>
+                            </div>
+                          </div>
+                        </form>
+                      </div>
+                    </td>
+                  </tr>
+                <% } %>
+              <% }) %>
+            </tbody>
+          </table>
+        <% } %>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    function toggleRescheduleTray(id) {
+      const row = document.getElementById(`resched-row-${id}`);
+      const panel = document.getElementById(`panel-${id}`);
+      if (!row || !panel) return;
+      
+      const isHidden = row.style.display === 'none';
+      row.style.display = isHidden ? 'table-row' : 'none';
+      panel.style.display = isHidden ? 'block' : 'none';
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const now = new Date();
+      const year = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      const hh = String(now.getHours()).padStart(2, '0');
+      const min = String(now.getMinutes()).padStart(2, '0');
+      const minDT = `${year}-${mm}-${dd}T${hh}:${min}`;
+      document.querySelectorAll('.future-date-picker').forEach(p => p.min = minDT);
+    });
+  </script>
+  <%- include('partials/chat-widget', { sylvieInsights }) %>
+</body>
+
+</html>

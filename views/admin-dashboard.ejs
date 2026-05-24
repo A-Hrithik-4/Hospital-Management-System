@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PULSE | Admin Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      /* ───────── DARK MEDICAL CORE ───────── */
+      --ink: #061018;
+      --ink-soft: #0b1720;
+      --panel-dark: linear-gradient(160deg, #061018 0%, #0b1720 45%, #101c29 100%);
+      
+      /* ───────── CLEAN HOSPITAL BACKGROUND ───────── */
+      --bg: linear-gradient(135deg, #edf3f6 0%, #e4edf2 50%, #f4f8fa 100%);
+      
+      /* ───────── CARD SYSTEM ───────── */
+      --card-bg: linear-gradient(145deg, rgba(255,255,255,0.94), rgba(247,250,252,0.88));
+      --input-bg: rgba(255,255,255,0.92);
+      --border: rgba(8, 27, 38, 0.08);
+      --border-crisp: rgba(255,255,255,0.75);
+      
+      /* ───────── DARK BRIGHT GREEN THEME ───────── */
+      --accent: #0f9f67;
+      --accent-dark: #08714a;
+      --accent-bright: #19c37d;
+      --accent-glow: rgba(15, 159, 103, 0.14);
+      
+      /* ───────── TEXT ───────── */
+      --white: #ffffff;
+      --text-dark: #11212d;
+      --muted: #607080;
+      --error: #d9384b;
+      --error-bg: rgba(255,92,117,0.08);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* ───────── BODY LOCK ───────── */
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text-dark);
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ───────── NAVIGATION ───────── */
+    nav {
+      height: 76px;
+      flex-shrink: 0;
+      background: #061018 !important;
+      background-image: 
+        linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px) !important;
+      background-size: 42px 42px !important;
+      padding: 0 4rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(20px);
+      box-shadow: 0 10px 30px rgba(6, 16, 24, 0.2);
+    }
+
+    .brand-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-logo {
+      font-family: 'DM Serif Display', serif;
+      color: var(--white) !important;
+      font-size: 2.1rem;
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+
+    .brand-logo span {
+      color: var(--accent-bright) !important;
+      text-shadow: 0 0 12px var(--accent-glow);
+    }
+
+    .brand-subtext {
+      color: #7f94a8 !important;
+      font-size: 0.62rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 2.5rem;
+    }
+
+    .admin-status {
+      color: var(--accent-bright) !important;
+      text-shadow: 0 0 10px rgba(25, 195, 125, 0.15);
+      font-weight: 700;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    .btn-logout {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: color 0.25s ease;
+    }
+
+    .btn-logout:hover {
+      color: #ff5c75;
+    }
+
+    /* ───────── MAIN CONTAINER ───────── */
+    .container {
+      height: calc(100vh - 76px);
+      width: 100%;
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 1.2rem 2rem;
+      display: grid;
+      grid-template-columns: 390px 1fr;
+      gap: 1.5rem;
+      overflow: hidden;
+    }
+
+    /* ───────── LEFT SIDE MANAGEMENT ───────── */
+    aside {
+      height: 100%;
+      overflow: hidden;
+    }
+
+    aside .card {
+      height: 100%;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+    }
+
+    /* ───────── RIGHT PANEL CONTENT ───────── */
+    section {
+      height: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding-right: 8px;
+      padding-bottom: 1rem;
+    }
+
+    /* ───────── PREMIUM SCROLLBAR SYSTEM ───────── */
+    section::-webkit-scrollbar,
+    .table-container::-webkit-scrollbar {
+      width: 10px;
+    }
+    section::-webkit-scrollbar-track,
+    .table-container::-webkit-scrollbar-track {
+      background: rgba(255,255,255,0.18);
+      border-radius: 999px;
+      margin: 10px 0;
+    }
+    section::-webkit-scrollbar-thumb,
+    .table-container::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, rgba(25,195,125,0.75), rgba(8,113,74,0.85));
+      border-radius: 999px;
+      border: 2px solid rgba(255,255,255,0.55);
+      backdrop-filter: blur(10px);
+    }
+    section::-webkit-scrollbar-thumb:hover,
+    .table-container::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(180deg, rgba(25,195,125,0.95), rgba(8,113,74,1));
+    }
+
+    /* ───────── SYSTEM CARDS ───────── */
+    .card, .table-section {
+      background: var(--card-bg);
+      border-radius: 24px;
+      border: 1px solid var(--border-crisp);
+      backdrop-filter: blur(24px);
+      box-shadow: 
+        0 20px 40px rgba(15, 40, 60, 0.05),
+        0 10px 40px rgba(0, 0, 0, 0.03);
+    }
+
+    .card {
+      padding: 2.2rem 2rem; 
+    }
+
+    .table-section {
+      padding: 1.8rem 1.6rem;
+      margin-bottom: 1.5rem; 
+    }
+
+    h2 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.65rem;
+      margin-bottom: 1.4rem;
+      color: var(--accent-dark); 
+      letter-spacing: -0.02em;
+    }
+
+    .section-label {
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--accent-bright); 
+      letter-spacing: 2px;
+      margin-bottom: 0.4rem;
+      display: block;
+    }
+
+    /* ── FORM ELEMENTS ── */
+    .form-group {
+      margin-bottom: 1.1rem;
+    }
+
+    .search-wrapper {
+      margin-bottom: 1.2rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      margin-bottom: 0.45rem;
+      color: var(--accent-dark); 
+      text-transform: uppercase;
+      letter-spacing: 1.3px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 0.8rem 1.1rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text-dark);
+      font-family: inherit;
+      font-size: 0.95rem;
+      outline: none;
+      transition: all 0.25s ease;
+    }
+
+    .search-input {
+      height: 50px;
+    }
+
+    input:focus, select:focus {
+      transform: translateY(-1px);
+      border-color: var(--accent-bright);
+      background: var(--white);
+      box-shadow: 0 0 0 4px rgba(8, 113, 74, 0.08);
+    }
+
+    .password-wrapper {
+      position: relative;
+    }
+
+    .password-wrapper input {
+      padding-right: 50px;
+    }
+
+    .toggle-password {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 0.95rem;
+      background: linear-gradient(135deg, var(--accent-bright), var(--accent-dark));
+      color: var(--white);
+      border: none;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      box-shadow: 0 10px 20px rgba(8, 113, 74, 0.15);
+      transition: all 0.25s ease;
+      margin-top: 0.6rem;
+    }
+
+    .btn-submit:hover {
+      transform: translateY(-1px);
+    }
+
+    /* ── DIRECTORY DATA TABLE SYSTEM ── */
+    .table-container {
+      width: 100%;
+      max-height: 380px; 
+      overflow-y: auto;
+      overflow-x: hidden;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.5);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.4);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    th:nth-child(1), td:nth-child(1) { width: 30%; }
+    th:nth-child(2), td:nth-child(2) { width: 30%; }
+    th:nth-child(3), td:nth-child(3) { width: 18%; }
+    th:nth-child(4), td:nth-child(4) { width: 22%; }
+
+    th {
+      position: sticky;
+      top: 0;
+      background: #f1f6f9;
+      z-index: 10;
+      padding: 1rem 1.1rem;
+      text-align: left;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 0.95rem 1.1rem; 
+      border-bottom: 1px solid rgba(16, 35, 49, 0.04);
+      font-size: 0.92rem;
+      color: var(--text-dark);
+      vertical-align: middle;
+      word-wrap: break-word;
+    }
+
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.6);
+    }
+
+    code {
+      font-family: monospace;
+      background: rgba(16, 35, 49, 0.05);
+      padding: 2px 6px;
+      border-radius: 6px;
+      color: var(--text-dark);
+      font-weight: 600;
+    }
+
+    .role-badge {
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      display: inline-block;
+      background: rgba(8, 113, 74, 0.08);
+      color: var(--accent-dark);
+      border: 1px solid rgba(8, 113, 74, 0.15);
+    }
+
+    /* ── ALERTS ── */
+    .alert {
+      padding: 0.8rem;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      text-align: center;
+      margin-bottom: 1.2rem;
+    }
+
+    .alert-error { color: var(--error); background: var(--error-bg); }
+    .alert-success { color: var(--accent-dark); background: rgba(8, 113, 74, 0.06); }
+
+    /* ── ACTIONS CONTAINER SYSTEM FIXES ── */
+    .actions-td {
+      text-align: right;
+      vertical-align: middle;
+    }
+
+    .actions-form {
+      display: flex;
+      width: 100%;
+      justify-content: flex-end;
+      align-items: center;
+      margin: 0;
+    }
+
+    .actions {
+      display: flex;
+      gap: 0.5rem;
+      justify-content: flex-end;
+      align-items: center;
+      flex-wrap: nowrap;
+    }
+
+    .btn-action {
+      padding: 6px 14px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      line-height: 1;
+    }
+
+    .btn-edit { 
+      background: rgba(16, 35, 49, 0.05); 
+      color: var(--text-dark); 
+    }
+
+    .btn-edit:hover { 
+      background: rgba(16, 35, 49, 0.1); 
+    }
+
+    .btn-save { 
+      background: var(--accent-dark); 
+      color: var(--white); 
+      display: none; 
+    }
+
+    .btn-delete { 
+      background: rgba(255, 92, 117, 0.1); 
+      color: var(--error); 
+    }
+
+    .btn-delete:hover { 
+      background: rgba(255, 92, 117, 0.2); 
+    }
+
+    .btn-cancel { 
+      background: rgba(16, 35, 49, 0.05); 
+      color: var(--muted); 
+      display: none; 
+    }
+
+    .edit-input {
+      background: var(--white);
+      border: 1px solid var(--accent-bright);
+      padding: 6px 8px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      width: 100%;
+      display: none;
+    }
+
+    /* Fixed visibility state layout configurations */
+    .view-mode { display: inline-block; }
+    .edit-mode { display: none; }
+
+    /* ───────── RESPONSIVE ───────── */
+    @media (max-width: 1100px) {
+      body { overflow: auto; height: auto; }
+      .container { height: auto; grid-template-columns: 1fr; }
+      table { table-layout: auto; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <nav>
+    <div class="brand-group">
+      <div class="brand-logo">PULSE<span>+</span></div>
+      <div class="brand-subtext">Precision Utility &amp; Lifecycle System Engine</div>
+    </div>
+    <div class="nav-right">
+      <span class="admin-status">System Administrator</span>
+      <a href="/logout" class="btn-logout">Logout</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <aside>
+      <div class="card">
+        <span class="section-label">Management</span>
+        <h2>Add Entry</h2>
+
+        <% if (typeof error !== 'undefined' && error) { %>
+          <div class="alert alert-error">⚠️ <%= error %></div>
+        <% } %>
+        
+        <% if (typeof success !== 'undefined' && success) { %>
+          <div class="alert alert-success">✅ <%= success %></div>
+        <% } %>
+
+        <form action="/admin/add-user" method="POST">
+          <div class="form-group">
+            <label>Legal Name</label>
+            <input type="text" name="name" placeholder="Full Name" required>
+          </div>
+          <div class="form-group">
+            <label>Username</label>
+            <input type="text" name="username" placeholder="Login ID" required>
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <div class="password-wrapper">
+              <input type="password" name="password" id="passwordField" placeholder="Enter password" required>
+              <span class="toggle-password" id="toggleIcon" onclick="togglePassword('passwordField', 'toggleIcon')">🙈</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>System Role</label>
+            <select name="role" id="roleSelect" onchange="toggleFormFields()">
+              <option value="doctor">Doctor</option>
+              <option value="patient">Patient</option>
+            </select>
+          </div>
+
+          <div id="doctorFields">
+            <div class="form-group">
+              <label>Specialization</label>
+              <input type="text" name="specialization" id="specializationInput" placeholder="e.g. Cardiology" required>
+            </div>
+          </div>
+
+          <div id="patientFields" style="display:none;">
+            <div class="form-group">
+              <label>Age</label>
+              <input type="number" name="age" id="ageInput" min="0" max="120" placeholder="Years">
+            </div>
+          </div>
+
+          <button type="submit" class="btn-submit">Generate Account</button>
+        </form>
+      </div>
+    </aside>
+
+    <section>
+      <div class="table-section">
+        <span class="section-label">Medical Staff</span>
+        <h2>Doctors Directory</h2>
+        <div class="search-wrapper">
+          <input type="text" class="search-input" id="searchDoctor" onkeyup="filterTable('doctorTable', 'searchDoctor')" placeholder="🔍  Search Doctor...">
+        </div>
+        <div class="table-container">
+          <table id="doctorTable">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Username &amp; Password</th>
+                <th>Specialty</th>
+                <th style="text-align: right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% allUsers.filter(u => u.role === 'doctor').forEach(dr => { %>
+                <tr id="row-<%= dr.id %>">
+                  <td>
+                    <span class="view-mode"><strong><%= dr.name %></strong></span>
+                    <input type="text" form="form-<%= dr.id %>" name="name" class="edit-input edit-mode" value="<%= dr.name %>" required>
+                  </td>
+                  <td>
+                    <div class="view-mode">
+                      <code><%= dr.username %></code><br>
+                      <small style="color: var(--muted)">Password: Hidden</small>
+                    </div>
+                    <div class="edit-mode">
+                      <input type="text" form="form-<%= dr.id %>" name="username" class="edit-input" value="<%= dr.username %>" placeholder="Username" style="display:block; margin-bottom: 0.5rem;" required>
+                      <input type="text" form="form-<%= dr.id %>" name="password" class="edit-input" placeholder="New Password (optional)" style="display:block">
+                    </div>
+                  </td>
+                  <td>
+                    <span class="view-mode"><span class="role-badge badge-dr"><%= dr.specialization || 'General' %></span></span>
+                    <input type="text" form="form-<%= dr.id %>" name="specialization" class="edit-input edit-mode" value="<%= dr.specialization %>" required>
+                  </td>
+                  <td class="actions-td">
+                    <form id="form-<%= dr.id %>" action="/admin/update-full/<%= dr.id %>" method="POST" class="actions-form">
+                      <div class="actions">
+                        <button type="button" class="btn-action btn-edit view-mode" onclick="enableEdit('<%= dr.id %>')">Edit</button>
+                        <button type="submit" class="btn-action btn-save edit-mode">Save</button>
+                        <button type="button" class="btn-action btn-cancel edit-mode" onclick="disableEdit('<%= dr.id %>')">Cancel</button>
+                        <a href="/admin/delete/<%= dr.id %>" class="btn-action btn-delete view-mode" onclick="return confirm('Delete user registry execution?')">Delete</a>
+                      </div>
+                    </form>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="table-section">
+        <span class="section-label">Registered Patients</span>
+        <h2>Patient Registry</h2>
+        <div class="search-wrapper">
+          <input type="text" class="search-input" id="searchPatient" onkeyup="filterTable('patientTable', 'searchPatient')" placeholder="🔍  Search Patient...">
+        </div>
+        <div class="table-container">
+          <table id="patientTable">
+            <thead>
+              <tr>
+                <th>Patient Name</th>
+                <th>Username &amp; Password</th>
+                <th>Age</th>
+                <th style="text-align: right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% allUsers.filter(u => u.role === 'patient').forEach(pt => { %>
+                <tr id="row-<%= pt.id %>">
+                  <td>
+                    <span class="view-mode"><strong><%= pt.name %></strong></span>
+                    <input type="text" form="form-<%= pt.id %>" name="name" class="edit-input edit-mode" value="<%= pt.name %>" required>
+                  </td>
+                  <td>
+                    <div class="view-mode">
+                      <code><%= pt.username %></code><br>
+                      <small style="color: var(--muted)">Password: Hidden</small>
+                    </div>
+                    <div class="edit-mode">
+                      <input type="text" form="form-<%= pt.id %>" name="username" class="edit-input" value="<%= pt.username %>" style="display:block; margin-bottom: 0.5rem;" required>
+                      <input type="text" form="form-<%= pt.id %>" name="password" class="edit-input" placeholder="New Password" style="display:block">
+                    </div>
+                  </td>
+                  <td>
+                    <span class="view-mode"><%= pt.age || 'N/A' %></span>
+                    <input type="number" form="form-<%= pt.id %>" name="age" class="edit-input edit-mode" min="0" max="120" value="<%= pt.age %>" required>
+                  </td>
+                  <td class="actions-td">
+                    <form id="form-<%= pt.id %>" action="/admin/update-full/<%= pt.id %>" method="POST" class="actions-form">
+                      <div class="actions">
+                        <button type="button" class="btn-action btn-edit view-mode" onclick="enableEdit('<%= pt.id %>')">Edit</button>
+                        <button type="submit" class="btn-action btn-save edit-mode">Save</button>
+                        <button type="button" class="btn-action btn-cancel edit-mode" onclick="disableEdit('<%= pt.id %>')">Cancel</button>
+                        <a href="/admin/delete/<%= pt.id %>" class="btn-action btn-delete view-mode" onclick="return confirm('Delete user registry execution?')">Delete</a>
+                      </div>
+                    </form>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function filterTable(tableId, inputId) {
+      const input = document.getElementById(inputId).value.toUpperCase();
+      const table = document.getElementById(tableId);
+      const rows = table.getElementsByTagName("tr");
+      for (let i = 1; i < rows.length; i++) {
+        const text = rows[i].innerText.toUpperCase();
+        rows[i].style.display = text.includes(input) ? "" : "none";
+      }
+    }
+
+    function toggleFormFields() {
+      const role = document.getElementById('roleSelect').value;
+      const drFields = document.getElementById('doctorFields');
+      const ptFields = document.getElementById('patientFields');
+      const specInput = document.getElementById('specializationInput');
+      const ageInput = document.getElementById('ageInput');
+
+      if (role === 'doctor') {
+        drFields.style.display = 'block';
+        ptFields.style.display = 'none';
+        specInput.setAttribute('required', 'required');
+        ageInput.removeAttribute('required');
+        ageInput.value = "";
+      } else {
+        drFields.style.display = 'none';
+        ptFields.style.display = 'block';
+        ageInput.setAttribute('required', 'required');
+        specInput.removeAttribute('required');
+        specInput.value = "";
+      }
+    }
+
+    function togglePassword(fieldId, iconId) {
+      const field = document.getElementById(fieldId);
+      const icon = document.getElementById(iconId);
+      if (field.type === 'password') {
+        field.type = 'text';
+        icon.textContent = '👀';
+      } else {
+        field.type = 'password';
+        icon.textContent = '🙈';
+      }
+    }
+
+    function enableEdit(id) {
+      const row = document.getElementById(`row-${id}`);
+      row.querySelectorAll('.view-mode').forEach(el => el.style.display = 'none');
+      row.querySelectorAll('.edit-mode').forEach(el => el.style.display = 'inline-flex');
+      row.querySelectorAll('input.edit-input').forEach(el => el.style.display = 'block');
+    }
+
+    function disableEdit(id) {
+      const row = document.getElementById(`row-${id}`);
+      row.querySelectorAll('.view-mode').forEach(el => el.style.display = 'inline-block');
+      row.querySelectorAll('.edit-mode').forEach(el => el.style.display = 'none');
+      row.querySelectorAll('input.edit-input').forEach(el => el.style.display = 'none');
+    }
+  </script>
+  <%- include('partials/chat-widget', { sylvieInsights }) %>
+</body>
+</html>

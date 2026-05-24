@@ -1,0 +1,116 @@
+<link rel="stylesheet" href="/css/chatbot.css">
+<link rel="stylesheet" href="/css/site-polish.css">
+<script
+type="module"
+src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js">
+</script>
+<% const insights=typeof sylvieInsights !=='undefined' ? sylvieInsights : null; %>
+  <script>window.SYLIVIE_INSIGHTS = <% - JSON.stringify(insights) %>;</script>
+
+  <div class="holo-stage" id="holo-stage" data-role="<%= insights && insights.role ? insights.role : '' %>"
+    aria-label="Sylvie holographic AI assistant">
+    <div class="holo-glow" aria-hidden="true"></div>
+    <div class="holo-ring" aria-hidden="true"></div>
+    <div class="holo-ring holo-ring-2" aria-hidden="true"></div>
+
+    <div class="holo-cards" id="holo-cards">
+      <% (insights && insights.cards ? insights.cards : [{},{},{}]).forEach(function(card, i) { %>
+        <div class="holo-card holo-card-<%= ['a','b','c'][i] || 'a' %>" data-slot="<%= i %>">
+          <span class="holo-card-icon">
+            <%= card.icon || '✦' %>
+          </span>
+          <span class="holo-card-label">
+            <%= card.label || '—' %>
+          </span>
+          <strong class="holo-card-value">
+            <%= card.value !=null ? card.value : '…' %>
+          </strong>
+          <span class="holo-card-sub">
+            <%= card.sub || '' %>
+          </span>
+        </div>
+        <% }); %>
+    </div>
+
+    <div class="holo-platform" aria-hidden="true"></div>
+
+    <button type="button" id="pulse-chat-fab" class="holo-robot-btn" aria-label="Open Sylvie AI command center">
+      <div class="sylvie-bot-wrap" id="sylvie-bot">
+
+        <model-viewer
+src="/models/animated_eagle.glb"
+
+autoplay
+disable-pan
+interaction-prompt="none"
+
+camera-orbit="0deg 75deg 3.6m"
+field-of-view="38deg"
+
+style="
+width:60px;
+height:60px;
+background:transparent;
+pointer-events:none;
+overflow:visible;
+">
+</model-viewer>
+
+      </div>
+      <span class="holo-brand">
+        <span class="holo-brand-name">Sylvie</span>
+        <span class="holo-brand-tag">AI Engine</span>
+      </span>
+    </button>
+
+    <div class="holo-cta" id="sylvie-hint">Tap Sylvie · AI-powered HMS</div>
+  </div>
+
+  <div id="pulse-chat-panel" class="holo-panel" role="dialog" aria-label="Sylvie AI command center" aria-modal="true">
+    <div class="holo-panel-scan" aria-hidden="true"></div>
+    <div class="pulse-chat-header">
+      <div class="holo-panel-avatar">
+
+<model-viewer
+src="/models/animated_eagle.glb"
+
+autoplay
+disable-pan
+
+camera-orbit="0deg 75deg 3.2m"
+field-of-view="38deg"
+
+style="
+width:60px;
+height:60px;
+background:transparent;
+overflow:visible;
+">
+</model-viewer>
+
+      </div>
+      <div class="pulse-chat-header-text">
+        <h3>Sylvie <span class="pulse-chat-live">Holographic AI</span></h3>
+        <p>Intelligent layer for PULSE+ · live <%= insights && insights.role ? insights.role : 'hospital' %> data</p>
+      </div>
+      <button type="button" class="pulse-chat-close" id="pulse-chat-close" aria-label="Close">×</button>
+    </div>
+    <div class="holo-panel-insights" id="holo-panel-insights"></div>
+    <div class="pulse-chat-chips" id="pulse-chat-chips">
+      <button type="button" class="pulse-chat-chip" data-msg="What are my appointments?">My appointments</button>
+      <button type="button" class="pulse-chat-chip" data-msg="List available doctors">Doctors</button>
+      <button type="button" class="pulse-chat-chip" data-msg="How do I book an appointment?">Book visit</button>
+      <button type="button" class="pulse-chat-chip" data-msg="Summarize my hospital data">AI summary</button>
+    </div>
+    <div id="pulse-chat-messages" class="pulse-chat-messages">
+      <div class="pulse-chat-msg bot">I'm Sylvie — the AI engine behind PULSE+. I see your live records. Ask anything or
+        tap a command above.</div>
+    </div>
+    <form id="pulse-chat-form" class="pulse-chat-form">
+      <input id="pulse-chat-input" type="text" placeholder="Command Sylvie…" maxlength="2000" autocomplete="off"
+        required>
+      <button type="submit"><span>Send</span></button>
+    </form>
+  </div>
+
+  <script src="/js/chatbot.js"></script>
