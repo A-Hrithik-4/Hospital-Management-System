@@ -18,12 +18,13 @@ const PORT = process.env.PORT || 3000;
 
 // ── Database Connection Pool ──────────────────
 const db = mysql.createPool({
-    host: process.env.DB_HOST || 'localhost',
-    user: process.env.DB_USER || 'root',
-    password: process.env.DB_PASSWORD || 'password',
-    database: process.env.DB_NAME || 'vitals_db',
+    host: process.env.DB_HOST,
+    user: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
+    database: process.env.DB_NAME,
     waitForConnections: true,
     connectionLimit: 10,
+    connectTimeout: 30000
 });
 
 // ── Middleware ────────────────────────────────
